@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Postgame player ratings</title>
+<meta name="description" content="Rate NBA players after every game and read the funniest takes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1310);--ink:light-dark(#21140d,#fbeee0);--soft:light-dark(#6b5548,#c9b09c);--line:light-dark(#e6d8cb,#46342a);--tint:light-dark(#fff1df,#2b1e17);--wood:light-dark(#eab676,#7d4d25);--star:light-dark(#d9480f,#ffa14a);--off:light-dark(#d8c8ba,#5b463a);--hd:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--hd);line-height:1.05}h2{font-size:28px;font-weight:800;margin:30px 0 12px}
+a{color:inherit}button,select,textarea{font:inherit;color:inherit}
+button,.btn{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:not-allowed}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}.wrap{max-width:1080px;margin:auto;padding-inline:16px}.soft{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--wood);padding:12px 0 0}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}.top h1,.top>a:first-child{font:800 30px var(--hd);text-decoration:none}
+nav{display:flex;gap:22px;overflow-x:auto;margin-top:8px}nav a{flex:none;font:600 21px var(--hd);text-decoration:none;padding:8px 0 10px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--ink);font-weight:800}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;font:600 20px/1.15 var(--hd);padding:6px 0 10px}.score b{display:block;font:800 clamp(52px,12vw,76px)/.9 var(--hd)}.lose{opacity:.62}
+main{padding-bottom:60px}.note{padding-top:14px}
+.day{background:var(--tint);margin:20px 0 0;padding:8px 12px;border-radius:8px;font:600 19px var(--hd)}
+.gm{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}.gm .t{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;font:600 21px/1.5 var(--hd)}.gm .t b{font-weight:800;font-size:24px}.gm .e{text-align:right;width:92px}.gm .e strong{display:block}
+.bd{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px var(--hd)}
+.seg{display:none}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:8px}
+@media(max-width:760px){.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}.cols{display:block}.cols .hid,.cols h2{display:none}}
+.pc{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.pr{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px}.pr h3{font-size:23px;font-weight:600}.pr h3 a{text-decoration:none}.r{text-align:right}.r b{display:block;font:800 38px/1 var(--hd)}
+.tag{display:inline-block;background:var(--ink);color:var(--bg);border-radius:5px;padding:1px 8px;font-size:13px;font-weight:600;margin-top:4px}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.stars{display:flex}.stars button{border:0;background:none;padding:0;width:44px}.stars svg{width:32px;fill:var(--off)}.stars .on svg{fill:var(--star)}
+.qt{display:block;background:var(--tint);border-radius:8px;padding:9px 12px;margin-top:8px;text-decoration:none;font-weight:500}
+textarea{width:100%;font-size:16px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:10px;resize:vertical;min-height:68px;display:block}
+.act{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}.ck{border-top:1px solid var(--line);padding:14px 0}.ck p{overflow-wrap:anywhere;font-size:17px}.ck .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ck .b button{font-size:14px;padding:4px 12px}.ck [aria-pressed=true]{background:var(--star);border-color:var(--star);color:light-dark(#fff,#21140d)}
+.rp{background:var(--tint);border-radius:8px;padding:8px 12px;margin-top:8px;overflow-wrap:anywhere}.rp textarea{margin-top:4px}
+.big{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 0 18px}.big h1{font-size:clamp(30px,7vw,46px);font-weight:800}.big .r b{font-size:64px}
+.hist{display:grid;gap:5px;max-width:460px;margin-top:20px}.hist div{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}.hist i{height:10px;background:var(--star);border-radius:3px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}th{font-size:14px;color:var(--soft);font-weight:600}
+.bar{margin:14px 0}.bar .l{display:flex;justify-content:space-between;font-weight:600}.bar .h{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:4px;background:var(--tint)}.bar .h span{height:12px}.bar .h span:first-child{justify-self:end}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}select{min-height:44px;width:100%;font-size:16px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 8px}
+dialog{border:0;border-radius:12px;padding:16px;background:var(--bg);color:var(--ink);width:min(420px,94vw)}dialog::backdrop{background:#000a}dialog img{width:100%;display:block;border-radius:6px}
+.err{color:light-dark(#b0261c,#ff9184);font-weight:600}form{display:grid;gap:12px}form label{display:grid;gap:4px;font-weight:600}input{font:inherit;color:inherit;font-size:16px;min-height:44px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);padding:0 12px;width:100%}dialog h2{margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;width:max-content;max-width:92vw}#toast:empty{display:none}.ph{width:100%;aspect-ratio:60/62;object-fit:cover;border-radius:6px}
+</style></head><body>
+<header><div class="wrap" id="head"><div class="top"><h1>Postgame</h1></div></div></header><main class="wrap" id="view"><p class="note">Loading games...</p></main>
+<dialog id="dlg" aria-label="Ratings card"><img id="img" alt="Shareable card with fan ratings"><p class="soft" style="margin:10px 0">Touch and hold the image, or right-click it, to save.</p><button data-close="dlg">Close</button></dialog>
+<dialog id="auth" aria-labelledby="ah"><h2 id="ah"></h2><form id="af"></form></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script>
+{
+// These two values are public on purpose. The database rules decide what visitors may do.
+const DB_URL='https://hznwnxmjzvrbqhjuejhp.supabase.co',DB_KEY='sb_publishable_fDKs8AE31hM-Ra12JFQjaQ_DoxPilg3';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n.toLocaleString('en-US');
+const db=window.supabase?.createClient(DB_URL,DB_KEY);
+let G=[],P=[],ST={},C=[],me=null,name='',my={},lit=new Set,loaded=false,busy=false,pend=null,mode='in',line_=Promise.resolve();
+const S={draft:{},side:{},pk:{},reply:''};
+const toast=m=>{$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',5000)};
+const say=e=>{const m=e?.message||'';return/fetch|network/i.test(m)?'Could not reach the server. Check your connection.':m||'Something went wrong. Try again.'};
+async function load(){
+const q=[db.from('games').select('*').order('starts_at',{ascending:false}),db.from('players').select('*').order('sort'),db.from('player_stats').select('*'),db.from('comment_feed').select('*').order('lits',{ascending:false}).order('created_at',{ascending:false}).limit(1000)];
+if(me)q.push(db.from('ratings').select('player_id,score').eq('user_id',me.id),db.from('lits').select('comment_id').eq('user_id',me.id),db.from('profiles').select('name').eq('id',me.id).maybeSingle());
+const r=await Promise.all(q),bad=r.find(x=>x.error);if(bad)throw bad.error;
+G=r[0].data;P=r[1].data;ST=Object.fromEntries(r[2].data.map(x=>[x.player_id,x]));C=r[3].data;
+my=me?Object.fromEntries(r[4].data.map(x=>[x.player_id,x.score])):{};lit=new Set(me?r[5].data.map(x=>x.comment_id):[]);name=me?r[6].data?.name||'':'';loaded=true}
+async function refresh(){try{await load();draw()}catch(e){if(loaded)toast(say(e));else $('view').innerHTML=`<p class="note err">${esc(say(e))}</p><button id="retry">Try again</button>`}}
+const avg=p=>ST[p.id]?.avg??null,cnt=p=>ST[p.id]?.n||0,show=p=>cnt(p)?avg(p).toFixed(1):'-',many=n=>n?num(n)+(n==1?' rating':' ratings'):'No ratings yet';
+const team=(g,s)=>P.filter(p=>p.game_id==g.id&&p.side==s),sum=(a,k)=>a.reduce((s,p)=>s+p[k],0),pl=id=>P.find(p=>p.id==id),gm=id=>G.find(g=>g.id==id),pts=(g,s)=>g[s+'_q'].reduce((a,b)=>a+b,0),col=p=>gm(p.game_id)[p.side+'_color'];
+const nick=(g,s)=>g[s+'_name'].split(' ').pop(),day=g=>new Date(g.starts_at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),time=g=>new Date(g.starts_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const tops=id=>C.filter(c=>c.parent_id==null&&(pl(id)?c.player_id==id:c.game_id==id&&!c.player_id)),reps=id=>C.filter(c=>c.parent_id==id).sort((a,b)=>a.id-b.id);
+const tag=p=>p.tp>=4?'Sharpshooter':p.ast>=8?'Playmaker':p.pts>=10&&p.reb>=10?'Double-double':p.fga>=8&&p.fg/p.fga<.25?'Ice cold':'';
+const bd=(g,s)=>`<span class="bd" style="background:${g[s+'_color']};font-size:12px">${esc(g[s+'_code'])}</span>`;
+const pic=p=>p.photo_url?`<img class="ph" src="${esc(p.photo_url)}" alt="" title="${esc(p.photo_credit)}">`:`<svg viewBox="0 0 60 62" aria-hidden="true"><path d="M15 2C17 16 13 22 5 25V60H55V25C47 22 43 16 45 2H38C37 15 23 15 22 2Z" fill="${col(p)}"/><path d="M5 52H55V60H5Z" fill="#fff" opacity=".28"/><text x="30" y="45" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="25" fill="#fff">${esc(p.no)}</text></svg>`;
+const stars=p=>`<div class="stars" role="group" aria-label="Rate ${esc(p.name)}">${[1,2,3,4,5].map(i=>`<button id="s-${p.id}-${i}" data-star="${i*2}" data-p="${p.id}" class="${my[p.id]>=i*2?'on':''}" aria-pressed="${my[p.id]==i*2}" aria-label="${i} star${i>1?'s':''}"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.1L12 17.9l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg></button>`).join('')}</div>`;
+const line=p=>`${p.pts} pts, ${p.reb} reb, ${p.ast} ast`;
+const card=(p,rank)=>{const k=tops(p.id)[0];return`<div class="pc"><div class="pr">${pic(p)}<div><h3><a href="#p-${p.id}">${rank?rank+'. ':''}${esc(p.name)}</a></h3><p class="soft">${line(p)}</p>${tag(p)?`<span class="tag">${tag(p)}</span>`:''}</div><div class="r"><b>${show(p)}</b><span class="soft">${many(cnt(p))}</span></div></div><div class="st">${stars(p)}<span class="soft">${my[p.id]?'You gave '+my[p.id]:'Tap to rate'}</span></div><a class="qt" href="#p-${p.id}">${k?esc(k.body):'No takes yet. Post the first one.'}</a></div>`};
+const own=c=>me&&c.user_id==me.id,tools=c=>own(c)?`<button id="d-${c.id}" data-del="${c.id}">Delete</button>`:`<button id="h-${c.id}" data-report="${c.id}">Report</button>`;
+const com=k=>`<div class="ck"><p>${esc(k.body)}</p><span class="soft">${esc(k.name)}${k.score?' gave '+k.score:''}</span><div class="b"><button id="l-${k.id}" data-lit="${k.id}" aria-pressed="${lit.has(k.id)}">Lit ${k.lits}</button><button id="q-${k.id}" data-reply="${k.id}">Reply</button>${tools(k)}</div>${reps(k.id).map(r=>`<div class="rp"><strong>${esc(r.name)}</strong> ${esc(r.body)}<div class="b">${tools(r)}</div></div>`).join('')}${S.reply==k.id?`<div class="rp">${box(k.id,'Your reply','Reply',1)}</div>`:''}</div>`;
+const box=(id,ph,btn,rep)=>`<textarea id="x-${id}" data-x="${id}" maxlength="140" aria-label="${ph}" placeholder="${ph}">${esc(S.draft[id])}</textarea><div class="act"><span class="soft" id="c-${id}">${hint(id)}</span><button class="main" id="b-${id}" data-post="${id}" ${rep?'data-rep="1"':''} ${ok(id)?'':'disabled'}>${btn}</button></div>`;
+const need=id=>pl(id)&&!my[id],ok=id=>!need(id)&&(S.draft[id]||'').trim(),hint=id=>need(id)?'Pick your stars first':140-(S.draft[id]||'').length+' left';
+const bar=(n,a,b,A,B,ca,cb)=>{const m=(a+b)||1;return`<div class="bar"><div class="l"><span>${A??a}</span><span>${n}</span><span>${B??b}</span></div><div class="h"><span style="width:${100*a/m}%;background:${a>=b?ca:'var(--off)'}"></span><span style="width:${100*b/m}%;background:${b>=a?cb:'var(--off)'}"></span></div></div>`};
+const foot='<p class="soft note">Ratings and takes are from fans. Not affiliated with the NBA or its teams.</p>';
+const who=()=>me?`<button id="out">${name?esc(name)+', sign out':'Sign out'}</button>`:'<button id="in">Sign in</button>';
+const homeNav=c=>`<div class="top"><h1>Postgame</h1>${who()}</div><nav>${[['home','Games'],['top','Top rated'],['low','Most roasted']].map(([h,n])=>`<a href="#${h}" ${c==h?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
+const home=()=>{let d='';return[homeNav('home'),(G.map(g=>{const f=g.status=='final',a=pts(g,'away'),b=pts(g,'home'),n=P.filter(p=>p.game_id==g.id).reduce((s,p)=>s+cnt(p),0),h=day(g)!=d?`<p class="day">${d=day(g)}</p>`:'',row=(s,x,l)=>`<span class="t">${bd(g,s)}<span>${esc(nick(g,s))}</span>${f?`<b class="${l?'lose':''}">${x}</b>`:''}</span>`,t=f?'a':'div';return h+`<${t} class="gm" ${f?`href="#${g.id}"`:''}><span class="soft">${time(g)}</span><span>${row('away',a,a<b)}${row('home',b,b<a)}</span><span class="e">${f?`<strong>Final</strong><span class="soft">${many(n)}</span>`:'<span class="soft">Ratings open after the game</span>'}</span></${t}>`}).join('')||'<p class="note">No games yet.</p>')+foot]};
+const rank=lo=>{const r=P.filter(p=>cnt(p)).sort((a,b)=>lo?avg(a)-avg(b):avg(b)-avg(a)).slice(0,10);return[homeNav(lo?'low':'top'),(r.map((p,i)=>card(p,i+1)).join('')||'<p class="note">No ratings yet. Open a game and give the first one.</p>')+foot]};
+const game=(g,tab)=>{const a=pts(g,'away'),b=pts(g,'home'),A=team(g,'away'),B=team(g,'home');
+const h=`<div class="top"><a href="#home">Postgame</a><span style="display:flex;gap:8px"><button id="share" data-g="${g.id}">Share</button>${who()}</span></div><div class="score"><div class="${a<b?'lose':''}"><b>${a}</b>${esc(g.away_name)}</div><div>Final<br>${new Date(g.starts_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div><div class="${b<a?'lose':''}"><b>${b}</b>${esc(g.home_name)}</div></div><nav>${[['','Ratings'],['stats','Stats'],['talk','Discussion']].map(([k,n])=>`<a href="#${g.id}${k?'-'+k:''}" ${tab==k?'aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
+if(tab=='talk')return[h,`<h2>Game thread</h2>${box(g.id,'Say something about the game','Post')}${tops(g.id).map(com).join('')||'<p class="soft">Nobody has said anything yet.</p>'}`];
+if(tab=='stats'){const ca=g.away_color,cb=g.home_color,pc=(X,m,n)=>sum(X,n)?100*sum(X,m)/sum(X,n):0,f=(X,m,n)=>`${pc(X,m,n).toFixed(1)}% (${sum(X,m)}-${sum(X,n)})`,best=(X,k)=>[...X].sort((x,y)=>y[k]-x[k])[0],last=p=>esc(p.name.replace(/ Jr\.$/,'').split(' ').pop());
+const tb=(s,X)=>`<h2>${esc(g[s+'_name'])}</h2><div class="scroll" tabindex="0" role="region" aria-label="${esc(g[s+'_name'])} box score"><table><tr><th>Player</th><th>Min</th><th>Pts</th><th>Reb</th><th>Ast</th><th>FG</th><th>3P</th></tr>${X.map(p=>`<tr><td><a href="#p-${p.id}">${esc(p.name)}</a></td><td>${esc(p.min)}</td><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td>${p.fg}-${p.fga}</td><td>${p.tp}-${p.tpa}</td></tr>`).join('')}<tr><td><strong>Total</strong></td><td></td><td>${sum(X,'pts')}</td><td>${sum(X,'reb')}</td><td>${sum(X,'ast')}</td><td>${sum(X,'fg')}-${sum(X,'fga')}</td><td>${sum(X,'tp')}-${sum(X,'tpa')}</td></tr></table></div>`;
+const k=S.pk[g.id]||[],x=pl(k[0])||best(A,'pts'),y=pl(k[1])||best(B,'pts'),sel=(i,X,v)=>`<select id="pk${i}" data-pk="${i}" data-g="${g.id}" aria-label="Player ${i+1}">${X.map(p=>`<option value="${p.id}" ${p==v?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`,three=[['Points','pts'],['Rebounds','reb'],['Assists','ast']];
+return[h,`<h2>By quarter</h2><table><tr><th>Team</th>${g.away_q.map((_,i)=>`<th>${i<4?'Q'+(i+1):'OT'}</th>`).join('')}<th>Total</th></tr>${['away','home'].map(s=>`<tr><td>${esc(g[s+'_code'])}</td>${g[s+'_q'].map(v=>`<td>${v}</td>`).join('')}<td><strong>${pts(g,s)}</strong></td></tr>`).join('')}</table>
+<h2>Player face-off</h2><div class="pk">${sel(0,A,x)}${sel(1,B,y)}</div>${bar('Fan rating',avg(x)||0,avg(y)||0,show(x),show(y),ca,cb)}${three.map(([n,c])=>bar(n,x[c],y[c],undefined,undefined,ca,cb)).join('')}
+<h2>Game leaders</h2>${three.map(([n,c])=>{const u=best(A,c),v=best(B,c);return bar(n,u[c],v[c],`${last(u)} ${u[c]}`,`${v[c]} ${last(v)}`,ca,cb)}).join('')}
+<h2>Team stats</h2>${three.slice(1).map(([n,c])=>bar(n,sum(A,c),sum(B,c),undefined,undefined,ca,cb)).join('')}${[['Field goals','fg','fga'],['Threes','tp','tpa']].map(([n,m,t])=>bar(n,pc(A,m,t),pc(B,m,t),f(A,m,t),f(B,m,t),ca,cb)).join('')}${tb('away',A)}${tb('home',B)}`]}
+const sd=S.side[g.id]??0;
+return[h,`<div class="seg">${['away','home'].map((s,i)=>`<button id="sd${i}" data-side="${i}" data-g="${g.id}" aria-pressed="${sd==i}">${esc(nick(g,s))}</button>`).join('')}</div><div class="cols">${[['away',A],['home',B]].map(([s,X],i)=>`<section class="${sd==i?'':'hid'}"><h2>${esc(g[s+'_name'])}</h2>${X.map(p=>card(p)).join('')}</section>`).join('')}</div>${foot}`]};
+const player=p=>{const g=gm(p.game_id),w=ST[p.id]?.spread,n=cnt(p);
+return[`<div class="top"><a href="#home">Postgame</a><a class="btn" href="#${g.id}">Back to game</a></div><div class="big">${pic(p)}<div><h1>${esc(p.name)}</h1><p>${esc(g[p.side+'_name'])}</p><p>${line(p)}, ${p.fg}-${p.fga} FG</p></div><div class="r"><b>${show(p)}</b>${many(n)}</div></div>`,
+`<h2>Your rating</h2><div class="st" style="justify-content:flex-start">${stars(p)}${my[p.id]?`<span>You gave ${my[p.id]}</span><button id="un" data-un="${p.id}">Remove</button>`:''}</div><div style="margin-top:10px">${box(p.id,'Your take. Roast the game, not the person.','Post take')}</div>${n?`<div class="hist">${[4,3,2,1,0].map(i=>`<div><span>${i+1} star${i?'s':''}</span><i style="width:${100*w[i]/Math.max(...w)}%"></i><span>${Math.round(100*w[i]/n)}%</span></div>`).join('')}</div>`:''}<h2>Takes</h2>${tops(p.id).map(com).join('')||'<p class="soft">No takes yet. Yours would be the first.</p>'}${foot}`]};
+function draw(){if(!loaded)return;const h=location.hash.slice(1)||'home',f=document.activeElement?.id,m=h.match(/^([a-z0-9]+)(?:-(stats|talk))?$/);let v;
+if(h=='top'||h=='low')v=rank(h=='low');else if(h.startsWith('p-')&&pl(h.slice(2)))v=player(pl(h.slice(2)));else if(m&&gm(m[1])?.status=='final')v=game(gm(m[1]),m[2]||'');else v=home();
+$('head').innerHTML=v[0];$('view').innerHTML=v[1];if(f)$(f)?.focus({preventScroll:true})}
+function ask(kind){mode=kind;const up=kind=='up',nm=kind=='name',f=(id,l,t,x)=>`<label for="${id}">${l}<input id="${id}" type="${t}" required ${x}></label>`;
+$('ah').textContent=nm?'Pick a nickname':up?'Create your account':'Sign in to rate';
+$('af').innerHTML=(nm?'':f('em','Email','email','autocomplete="email"')+f('pw','Password','password',`minlength="8" autocomplete="${up?'new':'current'}-password"`))+(up||nm?f('nn','Nickname','text','pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocomplete="username" aria-describedby="nh"')+'<p class="soft" id="nh">3 to 20 letters, numbers or _. Everyone sees your nickname. Nobody sees your email.</p>':'')+`<p class="err" id="ae" role="alert"></p><button class="main" id="go">${nm?'Save':up?'Create account':'Sign in'}</button>${nm?'':`<button type="button" data-ask="${up?'in':'up'}">${up?'I already have an account':'Create an account'}</button>`}<button type="button" data-close="auth">Not now</button>`;
+if(!$('auth').open)$('auth').showModal()}
+async function saveName(n){const{error}=await db.from('profiles').insert({name:n});if(error)throw error.code=='23505'?Error('That nickname is taken. Try another.'):error}
+$('af').addEventListener('submit',async e=>{e.preventDefault();const v=i=>$(i)?.value.trim(),n=v('nn'),em=v('em'),pw=$('pw')?.value;$('go').disabled=true;$('ae').textContent='';
+try{if(mode!='name'){if(mode=='up'){const{data,error}=await db.from('profiles').select('id').ilike('name',n.replace(/_/g,'\\_'));if(error)throw error;if(data.length)throw Error('That nickname is taken. Try another.')}
+const{data,error}=await(mode=='up'?db.auth.signUp({email:em,password:pw}):db.auth.signInWithPassword({email:em,password:pw}));if(error)throw error;if(!data.session)throw Error('Check your email to confirm the account, then sign in.');me=data.user}
+if(n)try{await saveName(n)}catch(x){await load().catch(()=>{});ask('name');throw x}
+await load();draw();if(!name)return ask('name');$('auth').close();const p=pend;pend=null;if(p)await act(p)}
+catch(x){$('ae').textContent=say(x)}finally{if($('go'))$('go').disabled=false}});
+async function act(fn){if(!me||!name){pend=fn;return ask(me?'name':'in')}line_=line_.then(async()=>{busy=true;try{const{error}=await fn();if(error)throw error;await load()}catch(e){toast(say(e))}finally{busy=false;draw()}});return line_}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.close){if(d.close=='auth')pend=null;return $(d.close).close()}
+if(d.ask)return ask(d.ask);if(b.id=='in')return ask('in');if(b.id=='retry')return refresh();
+if(b.id=='out'){await db.auth.signOut({scope:'local'});me=null;return refresh()}
+if(b.id=='share')return share(gm(d.g));
+if(d.star)return act(()=>db.from('ratings').upsert({player_id:d.p,score:+d.star},{onConflict:'user_id,player_id'}));
+if(d.un)return act(()=>db.from('ratings').delete().eq('player_id',d.un).eq('user_id',me.id));
+if(d.post){if(me&&name)b.disabled=true;const id=d.post,k=d.rep&&C.find(c=>c.id==id),p=pl(id),row={game_id:k?k.game_id:p?p.game_id:id,player_id:k?k.player_id:p?id:null,parent_id:k?k.id:null,body:S.draft[id].trim()};
+return act(async()=>{const r=await db.from('comments').insert(row);if(!r.error){delete S.draft[id];if(k)S.reply=''}return r})}
+if(d.del)return act(()=>db.from('comments').delete().eq('id',d.del));
+if(d.lit)return act(()=>lit.has(+d.lit)?db.from('lits').delete().eq('comment_id',d.lit).eq('user_id',me.id):db.from('lits').insert({comment_id:+d.lit}));
+if(d.report)return act(async()=>{const r=await db.from('reports').insert({comment_id:+d.report});if(r.error&&r.error.code!='23505')return r;toast('Thanks, reported.');return{}});
+if(d.reply){S.reply=S.reply==d.reply?'':d.reply;draw();if(S.reply)$('x-'+S.reply)?.focus()}else if(d.side){S.side[d.g]=+d.side;draw()}});
+document.addEventListener('input',e=>{const id=e.target.dataset.x;if(!id)return;S.draft[id]=e.target.value;$('c-'+id).textContent=hint(id);$('b-'+id).disabled=!ok(id)});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.pk){const g=gm(d.g);S.pk[g.id]=[$('pk0').value,$('pk1').value];draw()}});
+$('auth').addEventListener('cancel',()=>pend=null);
+addEventListener('hashchange',()=>{S.reply='';draw();scrollTo(0,0)});
+async function share(g){const r=P.filter(p=>p.game_id==g.id&&cnt(p)).sort((a,b)=>avg(b)-avg(a));if(!r.length)return toast('Rate a player first, then share the card.');
+try{await document.fonts.load('800 80px "Barlow Condensed"')}catch(e){}
+const c=document.createElement('canvas');c.width=1080;c.height=1200;const x=c.getContext('2d'),W=(s,X,Y,z,co='#21140d',al='left',mx=960)=>{x.font=`800 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`;x.fillStyle=co;x.textAlign=al;x.fillText(s,X,Y,mx)};
+x.fillStyle='#eab676';x.fillRect(0,0,1080,1200);W('Postgame',60,90,56);W(pts(g,'away'),60,265,180);W(pts(g,'home'),1020,265,180,'#21140d','right');W(g.away_name,60,325,46,'#21140d','left',460);W(g.home_name,1020,325,46,'#21140d','right',460);x.fillStyle='#fff';x.fillRect(0,370,1080,690);
+(r.length>4?[...r.slice(0,3),r.at(-1)]:r).forEach((p,i)=>{const y=475+i*165;W(p.name,60,y,66,'#21140d','left',760);W((r.length>4&&i==3?'Lowest rated: ':'')+line(p),60,y+48,36,'#6b5548');W(show(p),1020,y+36,120,col(p),'right')});W('Fan ratings from Postgame',60,1145,36);
+$('img').src=c.toDataURL('image/png');$('dlg').showModal()}
+(async()=>{if(!db){$('view').innerHTML='<p class="note err">Part of the page did not load. Refresh to try again.</p>';return}
+try{const{data}=await db.auth.getSession();me=data.session?.user||null}catch(e){}await refresh();
+setInterval(()=>{if(!document.hidden&&!busy&&!$('auth').open&&!/TEXTAREA|SELECT/.test(document.activeElement?.tagName))refresh()},30000)})();
+}
+
+</script></body></html>
